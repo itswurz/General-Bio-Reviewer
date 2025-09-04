@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biology Quiz Reviewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #5865F2, #3A3D98);
+      margin: 0;
+      padding: 20px;
+      color: #fff;
+    }
+    h1 {
+      text-align: center;
+    }
+    #timer {
+      text-align: center;
+      font-size: 1.2em;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .quiz-container {
+      max-width: 800px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0px 4px 15px rgba(0,0,0,0.3);
+    }
+    .question {
+      font-weight: bold;
+      margin: 20px 0 10px;
+      font-size: 1.1em;
+    }
+    .options {
+      margin-bottom: 20px;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 6px 0;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #4e54c8;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.1s;
+    }
+    .options button:hover {
+      background: #5f68e0;
+      transform: scale(1.02);
+    }
+    .options button.correct {
+      background: #2ecc71 !important; /* green */
+      color: white;
+    }
+    .options button.wrong {
+      background: #e74c3c !important; /* red */
+      color: white;
+    }
+    .nav {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .nav button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #23272a;
+      color: white;
+      font-size: 0.9em;
+      transition: background 0.3s;
+    }
+    .nav button:hover {
+      background: #40444b;
+    }
+    .flashcard {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .flashcard .card {
+      background: #23272a;
+      color: white;
+      padding: 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1.1em;
+      transition: background 0.3s;
+    }
+    .flashcard .card:hover {
+      background: #40444b;
+    }
+  </style>
+</head>
+<body>
+  <h1>General Biology Reviewer</h1>
+  <div id="timer">⏳ Time Left: <span id="time">300</span>s</div>
+  <div class="quiz-container">
+    <div id="quiz"></div>
+    <div class="nav">
+      <button onclick="prevQuestion()">Previous</button>
+      <button onclick="nextQuestion()">Next</button>
+      <button onclick="toggleFlashcard()">Flashcard Mode</button>
+    </div>
+    <div class="flashcard" id="flashcard">
+      <div class="card" onclick="flipFlashcard()">Click to Flip</div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Which is NOT a key point of the cell theory?",
+        options: [
+          "A. All living things are made of one or more cells",
+          "B. The cell is the basic living unit",
+          "C. No cell can exist unless at least one other cell is present",
+          "D. New cells arise only from cells that already exist"
+        ],
+        answer: 2
+      },
+      {
+        q: "All the following are modern versions of the Cell Theory EXCEPT?",
+        options: [
+          "A. Cells are the basic building blocks of life",
+          "B. Hereditary information (DNA) is passed from cell to cell",
+          "C. All cells have the same basic chemical composition",
+          "D. Energy flow occurs within cells"
+        ],
+        answer: 2
+      },
+      {
+        q: "Who among the following concluded that all cells come from pre-existing cells?",
+        options: ["A. Schleiden", "B. Virchow", "C. Schwann", "D. Leeuwenhoek"],
+        answer: 1
+      },
+      // 👉 Continue adding all 31 questions from your exam
+    ];
+
+    // Shuffle questions
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    let shuffledQuestions = shuffle([...questions]);
+    let currentQuestion = 0;
+    let flashcardMode = false;
+    let flipped = false;
+
+    // Timer (300s = 5 min)
+    let timeLeft = 300;
+    let timer = setInterval(() => {
+      if (timeLeft > 0) {
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+      } else {
+        clearInterval(timer);
+        document.getElementById("quiz").innerHTML = "<h2>⏰ Time's up!</h2>";
+      }
+    }, 1000);
+
+    function showQuestion(index) {
+      const quizDiv = document.getElementById("quiz");
+      const q = shuffledQuestions[index];
+      quizDiv.innerHTML = `
+        <div class="question">${index+1}. ${q.q}</div>
+        <div class="options">
+          ${q.options.map((opt,i) => 
+            `<button onclick="checkAnswer(this,${i},${q.answer})">${opt}</button>`
+          ).join("")}
+        </div>
+      `;
+    }
+
+    function checkAnswer(button, choice, correct) {
+      const buttons = button.parentNode.querySelectorAll("button");
+      buttons.forEach(b => b.disabled = true);
+      if (choice === correct) {
+        button.classList.add("correct");
+      } else {
+        button.classList.add("wrong");
+        buttons[correct].classList.add("correct");
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < shuffledQuestions.length-1) {
+        currentQuestion++;
+        showQuestion(currentQuestion);
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+      }
+    }
+
+    function toggleFlashcard() {
+      flashcardMode = !flashcardMode;
+      document.getElementById("quiz").style.display = flashcardMode ? "none" : "block";
+      document.getElementById("flashcard").style.display = flashcardMode ? "block" : "none";
+      if (flashcardMode) {
+        showFlashcard();
+      }
+    }
+
+    function showFlashcard() {
+      flipped = false;
+      const q = shuffledQuestions[currentQuestion];
+      document.querySelector("#flashcard .card").innerText = q.q;
+    }
+
+    function flipFlashcard() {
+      flipped = !flipped;
+      const q = shuffledQuestions[currentQuestion];
+      document.querySelector("#flashcard .card").innerText = flipped ? q.options[q.answer] : q.q;
+    }
+
+    showQuestion(currentQuestion);
+  </script>
+</body>
+</html>
